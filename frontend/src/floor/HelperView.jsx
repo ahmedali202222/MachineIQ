@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import HistoryView from './HistoryView'
+import { sendJam } from './api'
 import { BREAKDOWN_GUIDE, JAM_GUIDE, MACHINES, PROBLEMS, REPEAT_AT } from './machineGuide'
 import './helper.css'
 
@@ -78,7 +79,9 @@ export default function HelperView() {
   const openFix = (m, p, e) => { const t = Math.round(performance.timeOrigin + e.timeStamp); setMachineId(m); setProblem(p); setFixUsed(null); setStartedAt(t); setNow(t); top() }
   const fixed = () => {
     const secs = elapsed
-    update((d) => ({ ...d, log: [...d.log.slice(-5000), { day: today(), machine: machineId, type: machine.type, problem, secs, fix: fixUsed, at: Date.now() }] }))
+    const entry = { day: today(), machine: machineId, type: machine.type, problem, secs, fix: fixUsed, at: Date.now() }
+    update((d) => ({ ...d, log: [...d.log.slice(-5000), entry] }))
+    sendJam(entry) // shared crew log, only when VITE_JAM_API_URL is set
     setFlash(`${machineId} · ${problem} fixed in ${mmss(secs)}`)
     setTimeout(() => setFlash(null), 3000)
     home()

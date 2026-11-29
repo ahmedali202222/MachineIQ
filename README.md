@@ -53,6 +53,14 @@ fed by an inkjet that prints the envelopes, with a Keyence camera reading the ba
   jams really take and which was the longest today.
 - **Floor notes** on any fix. Notes and the day's log are saved on the phone.
 
+### Jam API (C# / .NET)
+
+[`api-dotnet/`](api-dotnet/) is the helper's backend: an **ASP.NET Core Web API** on **.NET 10** with
+**Entity Framework Core** and **SQL Server / Azure SQL**. It keeps one shared jam log for the whole crew
+and enforces the floor rules (repeat jams, problems per machine type, floor time zone and shifts). It also
+serves downtime reports: by machine, problem and shift, repeat-jam days, and the top fix for each problem.
+46 xUnit tests run on SQLite and on SQL Server in CI. See [`api-dotnet/README.md`](api-dotnet/README.md).
+
 The fixes in [`frontend/src/floor/machineGuide.js`](frontend/src/floor/machineGuide.js) come
 from operators on the floor. It's a reminder tool, not a manual.
 
