@@ -1,0 +1,44 @@
+# Try the API from VS Code (REST Client) or Visual Studio / Rider.
+# Start it first:  dotnet run --project src/MachineIQ.Api
+@api = http://localhost:5070
+
+### The machines on the floor
+GET {{api}}/api/machines
+
+### Log a jam (the 3rd one on the same machine today comes back with repeatAlert: true)
+POST {{api}}/api/jams
+Content-Type: application/json
+
+{
+  "machineId": "FM-05",
+  "problem": "Front table jam",
+  "durationSeconds": 140,
+  "fixUsed": "Adjust the front table for this job"
+}
+
+### Today on the floor
+GET {{api}}/api/reports/today
+
+### Last 7 days
+GET {{api}}/api/reports/summary?days=7
+
+### One machine, last 30 days
+GET {{api}}/api/reports/summary?days=30&machineId=FM-05
+
+### Recent jams on FM-05
+GET {{api}}/api/jams?machineId=FM-05&take=20
+
+### Add a crew note
+POST {{api}}/api/notes
+Content-Type: application/json
+
+{
+  "machineType": "FlowMaster",
+  "problem": "Doubles",
+  "machineId": "FM-05",
+  "text": "Separator is worn on this one, maintenance knows",
+  "author": "Ack"
+}
+
+### Notes for doubles on FM-05
+GET {{api}}/api/notes?problem=Doubles&machineId=FM-05

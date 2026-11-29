@@ -48,6 +48,38 @@ jobs:
           cache: maven
       - run: mvn -B verify
 
+  api-dotnet:
+    name: Jam API (.NET, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [SQLite, SQL Server]
+    services:
+      # Only used by the "SQL Server" run; the SQLite run ignores it.
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "MachineIq!Ci2026"
+        ports: ["1433:1433"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P 'MachineIq!Ci2026' -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 12
+    env:
+      MIQ_TEST_SQLSERVER: ${{ matrix.database == 'SQL Server' && 'Server=localhost,1433;User Id=sa;Password=MachineIq!Ci2026;TrustServerCertificate=True' || '' }}
+    defaults:
+      run:
+        working-directory: api-dotnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release --logger "console;verbosity=normal"
+
   frontend:
     name: Dashboard (React)
     runs-on: ubuntu-latest
