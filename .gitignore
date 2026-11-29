@@ -16,3 +16,9 @@ __pycache__/
 .idea/
 .vscode/
 dist-demo
+# .NET
+api-dotnet/**/bin/
+api-dotnet/**/obj/
+api-dotnet/**/*.db
+api-dotnet/**/*.db-shm
+api-dotnet/**/*.db-wal
