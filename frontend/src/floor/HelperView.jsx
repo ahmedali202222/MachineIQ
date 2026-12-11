@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AskView from './AskView'
 import HistoryView from './HistoryView'
 import { BREAKDOWN_GUIDE, JAM_GUIDE, MACHINES, PROBLEMS, REPEAT_AT } from './machineGuide'
 import './helper.css'
@@ -40,6 +41,7 @@ export default function HelperView() {
   const [flash, setFlash] = useState(null)
   const [showHistory, setShowHistory] = useState(false)
   const [fixUsed, setFixUsed] = useState(null)
+  const [ask, setAsk] = useState(null) // { machineId, problem } while the Ask screen is open
 
   // Tick once a second while a fix is open.
   useEffect(() => {
@@ -72,7 +74,7 @@ export default function HelperView() {
   const longest = todays.reduce((a, e) => (!a || (e.secs || 0) > a.secs ? e : a), null)
 
   const top = () => window.scrollTo({ top: 0 })
-  const home = () => { setMachineId(null); setProblem(null); setStartedAt(null); setShowHistory(false); setNow(Date.now()); top() }
+  const home = () => { setMachineId(null); setProblem(null); setStartedAt(null); setShowHistory(false); setAsk(null); setNow(Date.now()); top() }
   const openHistory = () => { setNow(Date.now()); setShowHistory(true); top() }
   // The start time comes from the click event (ms since the epoch).
   const openFix = (m, p, e) => { const t = Math.round(performance.timeOrigin + e.timeStamp); setMachineId(m); setProblem(p); setFixUsed(null); setStartedAt(t); setNow(t); top() }
@@ -114,7 +116,11 @@ export default function HelperView() {
       <main className="helper-main">
         {flash && <p className="helper-flash" role="status">✓ {flash}</p>}
 
-        {showHistory && (
+        {ask && (
+          <AskView machineId={ask.machineId} problem={ask.problem} log={data.log} onBack={() => { setAsk(null); top() }} />
+        )}
+
+        {!ask && showHistory && (
           <HistoryView
             realLog={data.log}
             sampleOn={!!data.sampleOn}
@@ -125,7 +131,7 @@ export default function HelperView() {
         )}
 
         {/* 1. Which machine */}
-        {!machine && !showHistory && (
+        {!ask && !machine && !showHistory && (
           <>
             {repeats.length > 0 && (
               <section className="helper-alert">
@@ -151,12 +157,13 @@ export default function HelperView() {
                 {longest?.secs > 0 && <p className="muted">Longest: {longest.machine} {longest.problem}, {mmss(longest.secs)}</p>}
               </section>
             )}
+            <button className="hbtn hbtn-wide" onClick={() => { setAsk({}); top() }}>💬 Ask about a jam</button>
             <button className="hbtn hbtn-wide" onClick={openHistory}>📊 History: which machines and jams cost the most time</button>
           </>
         )}
 
         {/* 2. What's wrong */}
-        {machine && !problem && (
+        {!ask && machine && !problem && (
           <>
             <button className="helper-back" onClick={home}>← Machines</button>
             <h2 className="helper-q">What's wrong with {machine.id}?</h2>
@@ -175,7 +182,7 @@ export default function HelperView() {
         )}
 
         {/* 3. The fix */}
-        {machine && problem && (
+        {!ask && machine && problem && (
           <>
             <button className="helper-back" onClick={() => { setProblem(null); setStartedAt(null); top() }}>← {machine.id} problems</button>
             <div className="fixhead">
@@ -215,6 +222,8 @@ export default function HelperView() {
                 <ul>{Object.entries(BREAKDOWN_GUIDE).map(([k, v]) => <li key={k}><strong>{k}:</strong> {v}</li>)}</ul>
               </section>
             )}
+
+            <button className="hbtn hbtn-wide" onClick={() => { setAsk({ machineId, problem: problem === BROKE ? null : problem }); top() }}>💬 Ask about this jam</button>
 
             <label className="helper-notes">
               <span>Our floor's notes for this</span>

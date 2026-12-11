@@ -64,6 +64,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+      - name: Floor guide manual matches the Jam helper
+        run: node ../scripts/export-floor-guide.mjs --check
 
   e2e:
     name: End-to-end (docker compose)

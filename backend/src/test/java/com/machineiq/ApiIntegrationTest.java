@@ -117,6 +117,33 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void floorAskUsesTheFloorGuideAndThePhonesJamLog() throws Exception {
+        long at = Instant.now().minusSeconds(3600).toEpochMilli();
+        String body = """
+                {"question":"FM-04 envelope jam keeps coming back, what do I check?","machineId":"FM-04",
+                 "problem":"Envelope jam",
+                 "history":[{"machine":"FM-04","problem":"Envelope jam","fix":"Open a fresh box","secs":300,"at":%d},
+                            {"machine":"FM-04","problem":"Envelope jam","fix":"Open a fresh box","secs":200,"at":%d}]}
+                """.formatted(at, at);
+        mvc.perform(post("/api/floor/ask").contentType(MediaType.APPLICATION_JSON).content(body)
+                        .header("Origin", "https://ahmedali202222.github.io"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mode").value("search"))
+                .andExpect(jsonPath("$.sources[*].heading", hasItem("Envelope jam")))
+                .andExpect(jsonPath("$.answer", containsString("\"Open a fresh box\" (2)")));
+    }
+
+    @Test
+    void floorAskValidatesInput() throws Exception {
+        mvc.perform(post("/api/floor/ask").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"jam\",\"machineId\":\"DROP TABLE\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/floor/ask").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"question\":\"jam\",\"history\":[{\"machine\":\"FM-01\",\"problem\":\"\",\"secs\":5,\"at\":1}]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void rejectsEmptyQuestionAndUnknownMachine() throws Exception {
         mvc.perform(post("/api/assistant/ask").contentType(MediaType.APPLICATION_JSON).content("{\"question\":\"\"}"))
                 .andExpect(status().isBadRequest());
