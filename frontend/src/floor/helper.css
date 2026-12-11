@@ -124,3 +124,12 @@ details.helper-steps[open] > summary { margin-bottom: 8px; }
 .hlog-time { font-variant-numeric: tabular-nums; font-size: 0.85rem; white-space: nowrap; }
 .hlog-main { display: flex; flex-direction: column; gap: 2px; }
 .hlog-fix { color: #86efac; font-size: 0.9rem; }
+
+/* Ask about a jam */
+.helper .hbtn-wide + .hbtn-wide { margin-top: 10px; }
+.ask-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.ask-form textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; padding: 12px; border-radius: 12px; border: 1px solid var(--border, #334155); background: var(--panel-2); color: inherit; }
+.ask-form .helper-done:disabled { opacity: 0.5; }
+.ask-answer p { margin: 0 0 6px; line-height: 1.45; }
+.ask-answer .ask-li { display: flex; gap: 8px; }
+.ask-answer .ask-li span { min-width: 1.4em; color: var(--accent); font-weight: 700; }

@@ -19,6 +19,8 @@ management:
 
 machineiq:
   retention-days: 3
+  # Sites allowed to call /api/floor (the Jam helper on GitHub Pages, and local dev).
+  cors-origins: ${CORS_ORIGINS:https://ahmedali202222.github.io,http://localhost:5173}
 
   opcua:
     endpoint: ${OPCUA_ENDPOINT:opc.tcp://localhost:4840/machineiq/}
